@@ -14,9 +14,9 @@ Development followed IBM's Software Development Lifecycle using a Waterfall appr
 *  **Colour-coded interface** — green for income, red for expenses, maroon window theme
 
 ## How to Use ##
-Inter the date, type of amount either expense or income. and inter catogery you want to put in. 
-Inter the amount that you want to put and description which is optional. 
-after intering it will show below in green colour if it's a income and in red if it's a expense. 
+Enter the date, type of amount either expense or income. and Enter catogery you want to put in. 
+Enter the amount that you want to put and description which is optional. 
+after entering it will show below in green colour if it's a income and in red if it's a expense. 
 A monthly summary can be generated through the button (Generate Monthly Summary ).
 
 ## To Use It ##
