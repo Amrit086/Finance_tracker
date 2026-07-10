@@ -1,0 +1,273 @@
+import tkinter as tk
+from tkinter import messagebox
+from datetime import datetime
+import calendar
+from tkinter import ttk
+
+
+class FinanceTracker:
+    def __init__(self, root):
+        self.root = root
+        self.transactions = []
+
+        # fonts and colours to use throught the project
+        self.font_header = ("Arial", 14, "bold")
+        self.font_normal = ("Arial",10)
+        self.bg_color = "maroon"
+        self.income_color = "green"
+        self.expense_color = "red"
+        self.button_bg = "magenta"
+        self.root.columnconfigure(0, weight=1)
+        self.root.columnconfigure(1, weight=1)
+
+        self.root.config(bg = self.bg_color)
+
+        header_label = tk.Label(self.root, text = "Personal Finance Tracker", font = self.font_header, bg = self.bg_color)
+        header_label.grid(row=0, column=0,columnspan= 2, pady= 10, sticky = "EW")
+
+        entry_frame = tk.Frame(self.root, bg = self.bg_color)
+        entry_frame.grid(row= 1, column= 0, columnspan = 2, padx = 10, pady = 10, sticky= "w")
+
+        entry_frame = tk.Frame(self.root, bg = self.bg_color)
+        entry_frame.grid(row = 1, column = 0, columnspan = 2, padx = 10, pady = 10, sticky = "w")
+
+        self.balance_label = tk.Label(self.root, text = "Current Balance: $0.00", font = self.font_header, bg = self.bg_color)
+        self.balance_label.grid(row=2, column=0, columnspan=2, pady=10)
+
+        trans_label = tk.Label(self.root, text="Transactions:", font=self.font_header, bg=self.bg_color)
+        trans_label.grid(row=3, column=0, columnspan=2)
+
+        # Treeview (table)
+        self.tree = ttk.Treeview(self.root, columns=("Date", "Type", "Category", "Amount", "Description"),
+                                  show="headings", height=10)
+        self.tree.heading("Date", text="Date")
+        self.tree.heading("Type", text="Type")
+        self.tree.heading("Category", text="Category")
+        self.tree.heading("Amount", text="Amount")
+        self.tree.heading("Description", text="Description")
+        self.tree.grid(row=4, column=0, columnspan=2, pady=10)
+
+        # Colors for rows
+        self.tree.tag_configure("income", foreground=self.income_color)
+        self.tree.tag_configure("expense", foreground=self.expense_color)
+
+
+        date_label = tk.Label(entry_frame, text = "Date (YYY-MM-DD)", font = self.font_normal, bg = self.bg_color)
+        date_label.grid(row=0, column=0, pady=5)
+        self.date_entry = tk.Entry(entry_frame, font = self.font_normal)
+        self.date_entry.grid(row=0,column=1, pady=5)
+
+        type_label = tk.Label(entry_frame, text="Type:", font=self.font_normal, bg=self.bg_color)
+        type_label.grid(row=1, column=0, pady=5)
+        self.type_var = tk.StringVar()  # Holds the chosen value
+        self.type_combo = ttk.Combobox(entry_frame, textvariable=self.type_var, values=["Income", "Expense"],
+                                       state="readonly", font=self.font_normal)
+        self.type_combo.grid(row=1, column=1, pady=5)
+
+        category_label = tk.Label(entry_frame, text="Category:", font=self.font_normal, bg=self.bg_color)
+        category_label.grid(row=2, column=0, pady=5)
+        self.category_entry = tk.Entry(entry_frame, font=self.font_normal)
+        self.category_entry.grid(row=2, column=1, pady=5)
+
+        amount_label = tk.Label(entry_frame, text="Amount:", font=self.font_normal, bg=self.bg_color)
+        amount_label.grid(row=3, column=0, pady=5)
+        self.amount_entry = tk.Entry(entry_frame, font=self.font_normal)
+        self.amount_entry.grid(row=3, column=1, pady=5)
+
+        description_label = tk.Label(entry_frame, text="Description:", font=self.font_normal, bg=self.bg_color)
+        description_label.grid(row=4, column=0, pady=5)
+        self.description_entry = tk.Entry(entry_frame, font=self.font_normal)
+        self.description_entry.grid(row=4, column=1, pady=5)
+
+        add_button = tk.Button(entry_frame, text="Add Transaction", command=self.add_transaction, bg=self.button_bg,
+                               font=self.font_normal)
+        add_button.grid(row=5, column=0, columnspan=2, pady=10)
+
+        self.update_treeview()
+        self.update_balance()
+
+        summary_button = tk.Button(self.root, text="Generate Monthly Summary", command=self.generate_summary,
+                                   bg=self.button_bg, font=self.font_normal)
+        summary_button.grid(row=5, column=0, columnspan=2, pady=10)
+
+    def add_transaction(self):
+        # Get values from inputs
+        date_str = self.date_entry.get()
+        trans_type = self.type_var.get()
+        category = self.category_entry.get()
+        amount_str = self.amount_entry.get()
+        description = self.description_entry.get()
+
+        # Basic validation with if-else
+        if date_str == "" or trans_type == "" or category == "" or amount_str == "":
+            messagebox.showerror("Input Error", "All fields except description are required.")
+            return  # Stop if error
+
+        # Check date with try-except (basic error handling)
+        try:
+            date = datetime.strptime(date_str, "%Y-%m-%d")
+        except:
+            messagebox.showerror("Input Error", "Invalid date format. Use YYYY-MM-DD.")
+            return
+
+        # Check amount
+        try:
+            amount = float(amount_str)
+            if amount <= 0:
+                messagebox.showerror("Input Error", "Amount must be a positive number.")
+                return
+        except:
+            messagebox.showerror("Input Error", "Amount must be a positive number.")
+            return
+
+        # If expense, make amount negative
+        if trans_type == "Expense":
+            amount = -amount
+
+        transaction = {
+            "date": date,
+            "type": trans_type,
+            "category": category,
+            "amount": amount,
+            "description": description
+        }
+        self.transactions.append(transaction)  # Add to list
+
+        i = 0
+        while i < len(self.transactions):
+            j = 0
+            while j < len(self.transactions) - 1:
+                if self.transactions[j]["date"] > self.transactions[j + 1]["date"]:
+                    # Swap
+                    temp = self.transactions[j]
+                    self.transactions[j] = self.transactions[j + 1]
+                    self.transactions[j + 1] = temp
+                j = j + 1
+            i = i + 1
+
+        # For now, print to console to test (we'll display later)
+        print("Added:", transaction)
+
+        # Clear inputs
+        self.date_entry.delete(0, tk.END)
+        self.type_combo.set("")
+        self.category_entry.delete(0, tk.END)
+        self.amount_entry.delete(0, tk.END)
+        self.description_entry.delete(0, tk.END)
+
+        self.update_treeview()
+        self.update_balance()
+
+    def update_balance(self):
+        balance = 0.0
+        i = 0
+        while i < len(self.transactions):  # Loop to sum
+            balance = balance + self.transactions[i]["amount"]
+            i = i + 1
+        self.balance_label.config(text=f"Current Balance:{balance} $ ") # shows the total balance after each transaction
+
+    def update_treeview(self): #This shows the each transaction its category type and desctiption.
+        # to delete old rows
+        children = self.tree.get_children()
+        i = 0
+        while i < len(children):
+            self.tree.delete(children[i])
+            i = i + 1
+
+        # Add new rows with for loop
+        for trans in self.transactions:  # For each in list
+            amount_display = "${:.2f}".format(abs(trans["amount"]))  # Absolute value
+            if trans["amount"] < 0:
+                amount_display = amount_display + " (Expense)"
+                tag = "expense"
+            else:
+                amount_display = amount_display + " (Income)"
+                tag = "income"
+
+            self.tree.insert("", tk.END, values=(
+                trans["date"].strftime("%Y-%m-%d"),  # Format date
+                trans["type"],
+                trans["category"],
+                amount_display,
+                trans["description"]
+            ), tags=(tag,))
+
+    def generate_summary(self):
+        if len(self.transactions) == 0:
+            messagebox.showinfo("Summary", "No transactions to summarize.")
+            return
+
+        # Dictionary for months
+        monthly_data = {}
+
+        # Loop through transactions
+        for trans in self.transactions:
+            month_key = trans["date"].strftime("%Y-%m")  # Like "2025-10"
+            if month_key not in monthly_data:
+                monthly_data[month_key] = {"income": 0, "expense": 0, "categories": {}}
+
+            if trans["amount"] > 0:
+                monthly_data[month_key]["income"] = monthly_data[month_key]["income"] + trans["amount"]
+            else:
+                monthly_data[month_key]["expense"] = monthly_data[month_key]["expense"] + abs(trans["amount"])
+
+            cat = trans["category"]
+            if cat not in monthly_data[month_key]["categories"]:
+                monthly_data[month_key]["categories"][cat] = 0
+            monthly_data[month_key]["categories"][cat] = monthly_data[month_key]["categories"][cat] + abs(
+                trans["amount"])
+
+        # New window for summary
+        summary_win = tk.Toplevel(self.root)
+        summary_win.title("Monthly Summary")
+        summary_win.config(bg=self.bg_color)
+
+        # Text area
+        text = tk.Text(summary_win, font=self.font_normal, height=20, width=80)
+        text.pack(pady=10, padx=10)
+
+        # Sort months (get keys, sort with loops)
+        months = list(monthly_data.keys())
+        i = 0
+        while i < len(months):
+            j = 0
+            while j < len(months) - 1:
+                if months[j] > months[j + 1]:
+                    temp = months[j]
+                    months[j] = months[j + 1]
+                    months[j + 1] = temp
+                j = j + 1
+            i = i + 1
+
+        # Add text with for loop
+        for month in months:
+            data = monthly_data[month]
+            year, month_num = month.split("-")  # Split string
+            month_num = int(month_num)
+            month_name = calendar.month_name[month_num]
+            text.insert(tk.END, month_name + " " + year + ":\n")
+            text.insert(tk.END, "  Total Income: ${:.2f}\n".format(data["income"]))
+            text.insert(tk.END, "  Total Expenses: ${:.2f}\n".format(data["expense"]))
+            text.insert(tk.END, "  Net: ${:.2f}\n".format(data["income"] - data["expense"]))
+            text.insert(tk.END, "  Categories:\n")
+
+            # Loop through categories
+            cats = list(data["categories"].keys())
+            for cat in cats:
+                amt = data["categories"][cat]
+                text.insert(tk.END, "    " + cat + ": ${:.2f}\n".format(amt))
+            text.insert(tk.END, "\n")
+
+        text.config(state=tk.DISABLED)  # Can't edit
+
+
+
+
+
+
+if __name__ == "__main__":
+   root = tk.Tk()
+   root.title("Personal Finance Tracker")
+   root.geometry("1000x700")
+   app = FinanceTracker(root)
+   root.mainloop()
