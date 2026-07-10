@@ -1,3 +1,14 @@
 ## Finance_tracker ##
-
+A simple desktop app built with Python and Tkinter for recording income and expenses, tracking your running balance, and generating monthly summaries.
 ## Overview ##
+This project helps users manage their day-to-day finances without the overhead of a spreadsheet. It focuses on three things: quick transaction entry, an always up-to-date balance, and simple monthly summaries, all wrapped in a straightforward graphical interface.
+
+Development followed IBM's Software Development Lifecycle using a Waterfall approach — moving through planning, analysis, design, implementation, testing, and refinement.
+## Features ##
+
+
+Add transactions — log income or expenses with date, type, category, amount, and description
+Running balance — updates automatically as income is added and expenses subtracted
+Monthly summaries — view a breakdown of transactions by month
+Input validation — catches blank fields, invalid date formats, and negative numbers
+Colour-coded interface — green for income, red for expenses, maroon window theme
