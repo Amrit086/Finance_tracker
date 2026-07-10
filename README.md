@@ -19,6 +19,4 @@ Enter the amount that you want to put and description which is optional.
 after entering it will show below in green colour if it's a income and in red if it's a expense. 
 A monthly summary can be generated through the button (Generate Monthly Summary ).
 
-## To Use It ##
-The app is live in netlify so no need to download, Personal Finance Tracker and use it. 
-## 
+
